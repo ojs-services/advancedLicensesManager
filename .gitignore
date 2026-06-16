@@ -1,0 +1,10 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
+*.bak
+*.swp
+
+# Build artifacts (the release tarball is attached to the GitHub release, not committed)
+*.tar.gz
+*.zip

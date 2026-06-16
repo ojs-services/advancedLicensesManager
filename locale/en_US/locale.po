@@ -1,0 +1,57 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.advancedLicensesManager.displayName"
+msgstr "Advanced Licenses Manager"
+
+msgid "plugins.generic.advancedLicensesManager.description"
+msgstr "Apply Creative Commons licenses and copyright holder settings to past publications on a per-year basis, directly from the Permissions page."
+
+msgid "plugins.generic.advancedLicensesManager.title"
+msgstr "Advanced Licenses Manager — Per-Year Licensing"
+
+msgid "plugins.generic.advancedLicensesManager.intro"
+msgstr "Apply a license and/or a copyright holder to every article published in a given year. Leave a field on \"(no change)\" to keep its current value. Changes affect all publications in that year's issues. The copyright year is set to the year of the issue each article belongs to. You can apply each row individually, or — if you changed several years — use the \"Apply All\" button at the bottom to apply every changed row at once (rows left on \"(no change)\" are not touched). Note: do not use the global \"Reset Article Permissions\" button afterwards, as it would overwrite these per-year values."
+
+msgid "plugins.generic.advancedLicensesManager.year"
+msgstr "Year"
+
+msgid "plugins.generic.advancedLicensesManager.license"
+msgstr "License"
+
+msgid "plugins.generic.advancedLicensesManager.copyrightHolder"
+msgstr "Copyright Holder"
+
+msgid "plugins.generic.advancedLicensesManager.noChange"
+msgstr "(no change)"
+
+msgid "plugins.generic.advancedLicensesManager.apply"
+msgstr "Apply"
+
+msgid "plugins.generic.advancedLicensesManager.applyAll"
+msgstr "Apply All"
+
+msgid "plugins.generic.advancedLicensesManager.appliedBulk"
+msgstr "Updated {$count} publication(s) across years: {$years}."
+
+msgid "plugins.generic.advancedLicensesManager.holderOtherPlaceholder"
+msgstr "Custom copyright holder…"
+
+msgid "plugins.generic.advancedLicensesManager.noIssues"
+msgstr "No published issues with a year value were found for this journal."
+
+msgid "plugins.generic.advancedLicensesManager.applied"
+msgstr "License/copyright updated for {$count} publication(s) in {$year}."
+
+msgid "plugins.generic.advancedLicensesManager.nothingSelected"
+msgstr "Nothing was selected, so no changes were made."
