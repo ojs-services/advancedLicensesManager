@@ -87,24 +87,31 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 		}
 
 		// Lisans ve telif etiketleri için gereken locale bileşenlerini yükle.
-		// (İzinler sayfası varsayılan olarak yalnızca PKP_MANAGER + APP_SUBMISSION yükler.)
 		AppLocale::requireComponents(
 			LOCALE_COMPONENT_PKP_SUBMISSION, // submission.license.cc.*, submission.copyrightHolder.other
 			LOCALE_COMPONENT_PKP_USER,       // user.role.author
+			LOCALE_COMPONENT_PKP_MANAGER,    // manager.distribution.license.other ("Other license URL")
 			LOCALE_COMPONENT_APP_COMMON      // context.context
 		);
 
-		// Yayımlanmış sayıların yıllarını tekrarsız ve azalan sırada topla.
+		// Yayımlanmış sayıları topla: yıl listesi + yıla göre gruplanmış sayılar.
 		$issueDao = DAORegistry::getDAO('IssueDAO');
 		$issuesFactory = $issueDao->getPublishedIssues($context->getId());
 		$years = array();
+		$issueGroups = array(); // yıl => [ ['id' => ..., 'label' => ...], ... ]
 		while ($issue = $issuesFactory->next()) {
 			$year = (int) $issue->getYear();
-			if ($year) {
-				$years[$year] = $year;
+			if (!$year) {
+				continue;
 			}
+			$years[$year] = $year;
+			$issueGroups[$year][] = array(
+				'id' => (int) $issue->getId(),
+				'label' => $issue->getIssueIdentification(),
+			);
 		}
 		krsort($years);
+		krsort($issueGroups);
 
 		// Lisans seçenekleri: dağıtım ayarlarındaki ile aynı CC listesi.
 		$licenseOptions = array();
@@ -114,6 +121,7 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 
 		$templateMgr->assign(array(
 			'almYears' => array_values($years),
+			'almIssueGroups' => $issueGroups,
 			'almLicenseOptions' => $licenseOptions,
 		));
 

@@ -1,5 +1,12 @@
 # Changelog — Advanced Licenses Manager
 
+## 1.2.0.0 — 2026-06-16
+
+- Lisans alanına "Other license URL" (özel URL) seçeneği eklendi — http(s) olarak doğrulanır.
+- Hem lisans hem telif alanına "Temizle" seçeneği: ilgili bilgiyi tamamen kaldırır (yayın lisans/telif bilgisiz kalır).
+- Sayı bazlı listeleme: üstte "Yıl bazlı / Sayı bazlı" geçişi; sayı modunda sayılar yıl alt-başlıkları altında listelenir.
+- Tekil ve toplu uygulama her iki modda da çalışır (ortak `_resolveTarget` + `_applyToTarget`).
+
 ## 1.1.0.0 — 2026-06-16
 
 - "Tümünü Uygula" / "Apply All": değiştirilen tüm yılları tek seferde uygula; "(değiştirme)" bırakılan satırlara dokunma.

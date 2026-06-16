@@ -15,16 +15,19 @@ msgid "plugins.generic.advancedLicensesManager.displayName"
 msgstr "Advanced Licenses Manager"
 
 msgid "plugins.generic.advancedLicensesManager.description"
-msgstr "Creative Commons lisanslarını ve telif hakkı sahibi ayarlarını, doğrudan İzinler sayfasından, yıl bazında geçmiş yayınlara uygular."
+msgstr "Creative Commons lisanslarını ve telif hakkı sahibi ayarlarını, doğrudan İzinler sayfasından, yıl ya da sayı bazında geçmiş yayınlara uygular."
 
 msgid "plugins.generic.advancedLicensesManager.title"
-msgstr "Gelişmiş Lisans Yöneticisi — Yıl Bazlı Lisanslama"
+msgstr "Gelişmiş Lisans Yöneticisi — Yıl / Sayı Bazlı Lisanslama"
 
 msgid "plugins.generic.advancedLicensesManager.intro"
-msgstr "Bir yılda yayımlanmış tüm makalelere lisans ve/veya telif hakkı sahibi uygulayın. Bir alanı \"(değiştirme)\" bırakırsanız mevcut değeri korunur. Değişiklikler o yılın sayılarındaki tüm yayınları etkiler. Telif yılı, her makalenin ait olduğu sayının yılına göre ayarlanır. Her satırı tek tek uygulayabilir; birden çok yılda değişiklik yaptıysanız, listenin altındaki \"Tümünü Uygula\" düğmesiyle değiştirdiğiniz tüm satırları tek seferde uygulayabilirsiniz (\"(değiştirme)\" bırakılan satırlara dokunulmaz). Not: Sonrasında genel \"Makale İzinlerini Sıfırla\" düğmesini kullanmayın; aksi halde bu yıl-bazlı değerlerin üzerine yazar."
+msgstr "Geçmiş yayınlara lisans ve/veya telif hakkı sahibi uygulayın — Yıl bazlı (bir yılın tüm sayıları) ya da Sayı bazlı (tek bir sayı). Lisans bir Creative Commons seçeneği, özel bir URL veya Temizle (kaldır) olabilir; telif sahibi Yazar, Dergi, özel bir metin veya Temizle olabilir. Bir alanı \"(değiştirme)\" bırakırsanız korunur. Satırları tek tek ya da \"Tümünü Uygula\" ile topluca uygulayın. Telif yılı sayının yılını izler. Not: Sonrasında genel \"Makale İzinlerini Sıfırla\" düğmesini kullanmayın — bu değerlerin üzerine yazar."
 
 msgid "plugins.generic.advancedLicensesManager.year"
 msgstr "Yıl"
+
+msgid "plugins.generic.advancedLicensesManager.issue"
+msgstr "Sayı"
 
 msgid "plugins.generic.advancedLicensesManager.license"
 msgstr "Lisans"
@@ -35,14 +38,23 @@ msgstr "Telif Hakkı Sahibi"
 msgid "plugins.generic.advancedLicensesManager.noChange"
 msgstr "(değiştirme)"
 
+msgid "plugins.generic.advancedLicensesManager.clear"
+msgstr "Temizle (kaldır)"
+
 msgid "plugins.generic.advancedLicensesManager.apply"
 msgstr "Uygula"
 
 msgid "plugins.generic.advancedLicensesManager.applyAll"
 msgstr "Tümünü Uygula"
 
-msgid "plugins.generic.advancedLicensesManager.appliedBulk"
-msgstr "{$years} yıllarında toplam {$count} yayın güncellendi."
+msgid "plugins.generic.advancedLicensesManager.listBy"
+msgstr "Listeleme"
+
+msgid "plugins.generic.advancedLicensesManager.modeYear"
+msgstr "Yıl bazlı"
+
+msgid "plugins.generic.advancedLicensesManager.modeIssue"
+msgstr "Sayı bazlı"
 
 msgid "plugins.generic.advancedLicensesManager.holderOtherPlaceholder"
 msgstr "Özel telif hakkı sahibi…"
@@ -50,8 +62,14 @@ msgstr "Özel telif hakkı sahibi…"
 msgid "plugins.generic.advancedLicensesManager.noIssues"
 msgstr "Bu dergi için yıl bilgisi olan yayımlanmış sayı bulunamadı."
 
+msgid "plugins.generic.advancedLicensesManager.invalidUrl"
+msgstr "Lütfen geçerli bir lisans URL'si girin (http:// veya https://)."
+
 msgid "plugins.generic.advancedLicensesManager.applied"
-msgstr "{$year} yılındaki {$count} yayının lisans/telif bilgisi güncellendi."
+msgstr "{$count} yayın güncellendi."
+
+msgid "plugins.generic.advancedLicensesManager.appliedBulk"
+msgstr "{$rows} satır uygulandı; toplam {$count} yayın güncellendi."
 
 msgid "plugins.generic.advancedLicensesManager.nothingSelected"
 msgstr "Hiçbir seçim yapılmadı, değişiklik uygulanmadı."
