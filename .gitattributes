@@ -1,0 +1,8 @@
+# Line endings: LF in the repository and in packages
+* text=auto eol=lf
+*.png binary
+
+# Not part of the plugin package
+.gitattributes export-ignore
+.gitignore export-ignore
+screenshots/ export-ignore
