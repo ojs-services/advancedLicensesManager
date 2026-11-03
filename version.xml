@@ -4,13 +4,13 @@
 <!--
   * version.xml
   *
-  * Advanced Licenses Manager plugin version information.
+  * Advanced Licenses Manager plugin version information (OJS 3.4 and 3.5).
   -->
 <version>
 	<application>advancedLicensesManager</application>
 	<type>plugins.generic</type>
-	<release>1.2.0.0</release>
-	<date>2026-06-16</date>
+	<release>2.0.0.0</release>
+	<date>2026-11-04</date>
 	<lazy-load>1</lazy-load>
 	<class>AdvancedLicensesManagerPlugin</class>
 </version>

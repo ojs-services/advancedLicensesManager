@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file plugins/generic/advancedLicensesManager/AdvancedLicensesManagerHandler.inc.php
+ * @file plugins/generic/advancedLicensesManager/AdvancedLicensesManagerHandler.php
  *
  * Copyright (c) 2026 OJS Services <https://ojs-services.com>
  * Distributed under the GNU GPL v3. For full terms see the LICENSE file.
@@ -9,7 +9,6 @@
  * Advanced Licenses Manager - per-year / per-issue license & copyright holder tool.
  *
  * @class AdvancedLicensesManagerHandler
- * @ingroup plugins_generic_advancedLicensesManager
  *
  * @brief Belirli bir yıla veya tek bir sayıya ait yayımlanmış yayınların lisans
  *        (licenseUrl) ve telif hakkı sahibi (copyrightHolder) bilgisini topluca
@@ -17,111 +16,126 @@
  *        "Temizle" desteklenir; telif için Yazar / Dergi / Diğer / Temizle.
  */
 
-import('classes.handler.Handler');
+namespace APP\plugins\generic\advancedLicensesManager;
 
-class AdvancedLicensesManagerHandler extends Handler {
+use APP\core\Application;
+use APP\facades\Repo;
+use APP\handler\Handler;
+use APP\notification\Notification;
+use APP\notification\NotificationManager;
+use PKP\core\JSONMessage;
+use PKP\security\authorization\ContextAccessPolicy;
+use PKP\security\Role;
+use PKP\userGroup\UserGroup;
 
+class AdvancedLicensesManagerHandler extends Handler
+{
 	/** @var AdvancedLicensesManagerPlugin */
-	static $plugin;
+	protected $plugin;
 
-	/**
-	 * Eklenti nesnesini handler'a tanıt.
-	 * @param $plugin AdvancedLicensesManagerPlugin
-	 */
-	static function setPlugin($plugin) {
-		self::$plugin = $plugin;
-	}
+	/** @var \Traversable|null Bağlamın yazar rolündeki kullanıcı grupları (istek başına bir kez) */
+	protected $authorUserGroups = null;
 
 	/**
 	 * Constructor
+	 *
+	 * @param AdvancedLicensesManagerPlugin $plugin
 	 */
-	function __construct() {
+	public function __construct($plugin)
+	{
 		parent::__construct();
+		$this->plugin = $plugin;
+		// İzinler sekmesiyle aynı kitle: OJS 3.4/3.5 bu sekmeyi yöneticiye ve site yöneticisine açar.
 		$this->addRoleAssignment(
-			array(ROLE_ID_MANAGER),
-			array('apply', 'applyBulk')
+			[Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN],
+			['apply', 'applyBulk']
 		);
 	}
 
 	/**
 	 * @copydoc PKPHandler::authorize()
 	 */
-	function authorize($request, &$args, $roleAssignments) {
-		import('lib.pkp.classes.security.authorization.ContextAccessPolicy');
+	public function authorize($request, &$args, $roleAssignments)
+	{
 		$this->addPolicy(new ContextAccessPolicy($request, $roleAssignments));
 		return parent::authorize($request, $args, $roleAssignments);
 	}
 
 	/**
 	 * Tek bir hedefi (yıl veya sayı) uygula.
-	 * @param $args array
-	 * @param $request PKPRequest
+	 *
+	 * @param array $args
+	 * @param \PKP\core\PKPRequest $request
+	 * @return JSONMessage
 	 */
-	function apply($args, $request) {
+	public function apply($args, $request)
+	{
 		if (!$request->checkCSRF()) {
-			return $this->_jsonExit(false);
+			return new JSONMessage(false);
 		}
 
 		$context = $request->getContext();
 		if (!$context) {
-			return $this->_jsonExit(false);
+			return new JSONMessage(false);
 		}
 
 		$mode = (string) $request->getUserVar('mode'); // 'year' | 'issue'
 		$key = (int) $request->getUserVar('key');
-		if (!$key || !in_array($mode, array('year', 'issue'), true)) {
-			return $this->_jsonExit(false);
+		if (!$key || !in_array($mode, ['year', 'issue'], true)) {
+			return new JSONMessage(false);
 		}
 
 		$sel = $this->_readSelection(
 			$request->getUserVar('licenseUrl'),
 			$request->getUserVar('licenseCustom'),
 			$request->getUserVar('copyrightHolderType'),
-			$request->getUserVar('copyrightHolderOther'),
-			$context
+			$request->getUserVar('copyrightHolderOther')
 		);
 		if (!$sel['touchLicense'] && !$sel['touchHolder']) {
-			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
-			return $this->_jsonExit(true);
+			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			return new JSONMessage(true);
 		}
 
 		$maps = $this->_publishedIssueMaps($context);
 		$target = $this->_resolveTarget($mode, $key, $maps);
 		if (!$target) {
-			return $this->_jsonExit(false);
+			return new JSONMessage(false);
 		}
 
-		$count = $this->_applyToTarget($context, $target['issueIds'], $target['year'], $sel, $request);
+		$count = $this->_applyToTarget($context, $target['issueIds'], $target['year'], $sel);
 
 		$this->_notify(
 			$request,
-			__('plugins.generic.advancedLicensesManager.applied', array('count' => $count))
+			$this->plugin->text('plugins.generic.advancedLicensesManager.applied', ['count' => $count])
 		);
-		return $this->_jsonExit(true);
+		return new JSONMessage(true);
 	}
 
 	/**
 	 * Birden çok hedefi tek seferde uygula ("Tümünü Uygula").
 	 * Veri: mode + rows[KEY][licenseUrl|licenseCustom|copyrightHolderType|copyrightHolderOther].
 	 * Değiştirilmemiş satırlara dokunulmaz.
-	 * @param $args array
-	 * @param $request PKPRequest
+	 *
+	 * @param array $args
+	 * @param \PKP\core\PKPRequest $request
+	 * @return JSONMessage
 	 */
-	function applyBulk($args, $request) {
+	public function applyBulk($args, $request)
+	{
 		if (!$request->checkCSRF()) {
-			return $this->_jsonExit(false);
+			return new JSONMessage(false);
 		}
 
 		$context = $request->getContext();
 		if (!$context) {
-			return $this->_jsonExit(false);
+			return new JSONMessage(false);
 		}
 
 		$mode = (string) $request->getUserVar('mode');
 		$rows = $request->getUserVar('rows');
-		if (!in_array($mode, array('year', 'issue'), true) || !is_array($rows) || empty($rows)) {
-			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
-			return $this->_jsonExit(true);
+		if (!in_array($mode, ['year', 'issue'], true) || !is_array($rows) || empty($rows)) {
+			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			return new JSONMessage(true);
 		}
 
 		$maps = $this->_publishedIssueMaps($context);
@@ -134,11 +148,10 @@ class AdvancedLicensesManagerHandler extends Handler {
 				continue;
 			}
 			$sel = $this->_readSelection(
-				isset($row['licenseUrl']) ? $row['licenseUrl'] : '',
-				isset($row['licenseCustom']) ? $row['licenseCustom'] : '',
-				isset($row['copyrightHolderType']) ? $row['copyrightHolderType'] : '',
-				isset($row['copyrightHolderOther']) ? $row['copyrightHolderOther'] : '',
-				$context
+				$row['licenseUrl'] ?? '',
+				$row['licenseCustom'] ?? '',
+				$row['copyrightHolderType'] ?? '',
+				$row['copyrightHolderOther'] ?? ''
 			);
 			if (!$sel['touchLicense'] && !$sel['touchHolder']) {
 				continue;
@@ -147,20 +160,20 @@ class AdvancedLicensesManagerHandler extends Handler {
 			if (!$target) {
 				continue;
 			}
-			$totalCount += $this->_applyToTarget($context, $target['issueIds'], $target['year'], $sel, $request);
+			$totalCount += $this->_applyToTarget($context, $target['issueIds'], $target['year'], $sel);
 			$appliedRows++;
 		}
 
 		if ($appliedRows === 0) {
-			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
-			return $this->_jsonExit(true);
+			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			return new JSONMessage(true);
 		}
 
 		$this->_notify(
 			$request,
-			__('plugins.generic.advancedLicensesManager.appliedBulk', array('count' => $totalCount, 'rows' => $appliedRows))
+			$this->plugin->text('plugins.generic.advancedLicensesManager.appliedBulk', ['count' => $totalCount, 'rows' => $appliedRows])
 		);
-		return $this->_jsonExit(true);
+		return new JSONMessage(true);
 	}
 
 	/**
@@ -172,16 +185,17 @@ class AdvancedLicensesManagerHandler extends Handler {
 	 *
 	 * @return array touchLicense, licenseValue, touchHolder, holderMode, holderOther
 	 */
-	function _readSelection($licenseSel, $licenseCustom, $holderSel, $holderOther, $context) {
+	protected function _readSelection($licenseSel, $licenseCustom, $holderSel, $holderOther)
+	{
 		$licenseSel = (string) $licenseSel;
 		$holderSel = (string) $holderSel;
-		$sel = array(
+		$sel = [
 			'touchLicense' => false,
 			'licenseValue' => '',
 			'touchHolder' => false,
 			'holderMode' => null,
 			'holderOther' => '',
-		);
+		];
 
 		// Lisans
 		if ($licenseSel === '__clear__') {
@@ -206,7 +220,7 @@ class AdvancedLicensesManagerHandler extends Handler {
 		if ($holderSel === '__clear__') {
 			$sel['touchHolder'] = true;
 			$sel['holderMode'] = 'clear';
-		} elseif (in_array($holderSel, array('author', 'context', 'other'), true)) {
+		} elseif (in_array($holderSel, ['author', 'context', 'other'], true)) {
 			$sel['touchHolder'] = true;
 			$sel['holderMode'] = $holderSel;
 			if ($holderSel === 'other') {
@@ -221,10 +235,12 @@ class AdvancedLicensesManagerHandler extends Handler {
 	 * Özel lisans URL'sinin güvenli ve geçerli olduğunu doğrula.
 	 * Yalnızca http(s) şemasına izin verilir (javascript:/data: vb. reddedilir).
 	 * OJS'in "Other license URL" alanındaki url doğrulamasıyla aynı niyettedir.
-	 * @param $url string
-	 * @return boolean
+	 *
+	 * @param string $url
+	 * @return bool
 	 */
-	function _isValidLicenseUrl($url) {
+	protected function _isValidLicenseUrl($url)
+	{
 		return (bool) (preg_match('#^https?://#i', $url) && filter_var($url, FILTER_VALIDATE_URL));
 	}
 
@@ -232,15 +248,19 @@ class AdvancedLicensesManagerHandler extends Handler {
 	 * Yayımlanmış sayıları iki haritada döndür:
 	 *  - byYear: [yıl => [issueId, ...]]
 	 *  - byId:   [issueId => yıl]  (sayı modunda hedef doğrulaması için)
-	 * @param $context Context
+	 *
+	 * @param \PKP\context\Context $context
 	 * @return array
 	 */
-	function _publishedIssueMaps($context) {
-		$issueDao = DAORegistry::getDAO('IssueDAO');
-		$issuesFactory = $issueDao->getPublishedIssues($context->getId());
-		$byYear = array();
-		$byId = array();
-		while ($issue = $issuesFactory->next()) {
+	protected function _publishedIssueMaps($context)
+	{
+		$issues = Repo::issue()->getCollector()
+			->filterByContextIds([$context->getId()])
+			->filterByPublished(true)
+			->getMany();
+		$byYear = [];
+		$byId = [];
+		foreach ($issues as $issue) {
 			$year = (int) $issue->getYear();
 			if (!$year) {
 				continue;
@@ -249,26 +269,28 @@ class AdvancedLicensesManagerHandler extends Handler {
 			$byYear[$year][] = $id;
 			$byId[$id] = $year;
 		}
-		return array('byYear' => $byYear, 'byId' => $byId);
+		return ['byYear' => $byYear, 'byId' => $byId];
 	}
 
 	/**
 	 * Hedefi (mode + key) çözümle → [issueIds, year].
 	 * Sayı modunda issueId'nin bu dergiye ait + yayımlanmış olduğu doğrulanır.
+	 *
 	 * @return array|null
 	 */
-	function _resolveTarget($mode, $key, $maps) {
+	protected function _resolveTarget($mode, $key, $maps)
+	{
 		if ($mode === 'year') {
 			if (empty($maps['byYear'][$key])) {
 				return null;
 			}
-			return array('issueIds' => $maps['byYear'][$key], 'year' => $key);
+			return ['issueIds' => $maps['byYear'][$key], 'year' => $key];
 		}
 		if ($mode === 'issue') {
 			if (!isset($maps['byId'][$key])) {
 				return null;
 			}
-			return array('issueIds' => array($key), 'year' => $maps['byId'][$key]);
+			return ['issueIds' => [$key], 'year' => $maps['byId'][$key]];
 		}
 		return null;
 	}
@@ -276,14 +298,15 @@ class AdvancedLicensesManagerHandler extends Handler {
 	/**
 	 * Verilen sayı id'lerindeki yayınlara seçimi uygular; güncellenen yayın
 	 * sayısını döndürür. Hem tekil hem toplu uygulamada kullanılır.
+	 *
 	 * @return int
 	 */
-	function _applyToTarget($context, $issueIds, $year, $sel, $request) {
+	protected function _applyToTarget($context, $issueIds, $year, $sel)
+	{
 		if (empty($issueIds)) {
 			return 0;
 		}
-		$publicationService = Services::get('publication');
-		$processed = array();
+		$processed = [];
 		$count = 0;
 
 		// "Dergi" telif değeri tüm yayınlar için aynıdır → bir kez hesapla.
@@ -291,15 +314,16 @@ class AdvancedLicensesManagerHandler extends Handler {
 
 		// Telif yılı yalnızca gerçek bir değer uygulanınca ayarlanır (salt temizlemede dokunulmaz).
 		$setYear = ($sel['touchLicense'] && $sel['licenseValue'] !== '')
-			|| ($sel['touchHolder'] && in_array($sel['holderMode'], array('author', 'context', 'other'), true));
+			|| ($sel['touchHolder'] && in_array($sel['holderMode'], ['author', 'context', 'other'], true));
 
-		$submissionsIterator = Services::get('submission')->getMany(array(
-			'contextId' => $context->getId(),
-			'issueIds' => $issueIds,
-		));
-		foreach ($submissionsIterator as $submission) {
+		$submissions = Repo::submission()->getCollector()
+			->filterByContextIds([$context->getId()])
+			->filterByIssueIds($issueIds)
+			->getMany();
+		foreach ($submissions as $submission) {
 			$authorString = null;
-			foreach ((array) $submission->getData('publications') as $publication) {
+			// 3.4+ yayınlar bir koleksiyon olarak gelir (dizi değil): doğrudan dolaş.
+			foreach ($submission->getData('publications') ?? [] as $publication) {
 				$publicationId = (int) $publication->getId();
 				if (isset($processed[$publicationId])) {
 					continue;
@@ -308,14 +332,14 @@ class AdvancedLicensesManagerHandler extends Handler {
 					continue;
 				}
 
-				$params = array();
+				$params = [];
 				if ($sel['touchLicense']) {
 					$params['licenseUrl'] = $sel['licenseValue'];
 				}
 				if ($sel['touchHolder']) {
 					if ($sel['holderMode'] === 'author') {
 						if ($authorString === null) {
-							$authorString = (string) $submission->getAuthorString();
+							$authorString = $this->_authorString($submission, $context);
 						}
 						$params['copyrightHolder'] = $this->_allLocales($context, $publication, $authorString);
 					} elseif ($sel['holderMode'] === 'context') {
@@ -334,7 +358,7 @@ class AdvancedLicensesManagerHandler extends Handler {
 					$params['copyrightYear'] = $year;
 				}
 
-				$publicationService->edit($publication, $params, $request);
+				Repo::publication()->edit($publication, $params);
 				$processed[$publicationId] = true;
 				$count++;
 			}
@@ -343,19 +367,51 @@ class AdvancedLicensesManagerHandler extends Handler {
 	}
 
 	/**
+	 * Yazar dizesi: OJS'in telif "Yazar" seçeneğinde kullandığı biçim
+	 * (güncel yayının yazarları, bağlamın yazar rolündeki grupları ile).
+	 *
+	 * @return string
+	 */
+	protected function _authorString($submission, $context)
+	{
+		$publication = $submission->getCurrentPublication();
+		if (!$publication) {
+			return '';
+		}
+		if ($this->authorUserGroups === null) {
+			if (method_exists(UserGroup::class, 'scopeWithRoleIds')) {
+				// OJS 3.5: kullanıcı grupları Eloquent modeli.
+				$this->authorUserGroups = UserGroup::withRoleIds([Role::ROLE_ID_AUTHOR])
+					->withContextIds([$context->getId()])
+					->get();
+			} else {
+				// OJS 3.4: depo toplayıcısı.
+				$this->authorUserGroups = Repo::userGroup()->getCollector()
+					->filterByRoleIds([Role::ROLE_ID_AUTHOR])
+					->filterByContextIds([$context->getId()])
+					->getMany()
+					->collect();
+			}
+		}
+		return (string) $publication->getAuthorString($this->authorUserGroups);
+	}
+
+	/**
 	 * Bir değeri çok-dilli bir diziye dönüştürür: yayının mevcut copyrightHolder
 	 * dilleri + bağlamın desteklediği diller. Böylece hiçbir dilde eski (bayat)
 	 * değer kalmaz; "Temizle"de tüm diller boşaltılır.
+	 *
 	 * @return array locale => value
 	 */
-	function _allLocales($context, $publication, $value) {
+	protected function _allLocales($context, $publication, $value)
+	{
 		$locales = array_keys((array) $publication->getData('copyrightHolder'));
 		$locales = array_merge($locales, (array) $context->getSupportedLocales());
 		$locales = array_unique($locales);
 		if (empty($locales)) {
-			$locales = array($context->getPrimaryLocale());
+			$locales = [$context->getPrimaryLocale()];
 		}
-		$result = array();
+		$result = [];
 		foreach ($locales as $locale) {
 			$result[$locale] = $value;
 		}
@@ -364,35 +420,21 @@ class AdvancedLicensesManagerHandler extends Handler {
 
 	/**
 	 * Kullanıcıya başarı bildirimi oluştur.
-	 * @param $request PKPRequest
-	 * @param $message string
+	 *
+	 * @param \PKP\core\PKPRequest $request
+	 * @param string $message
 	 */
-	function _notify($request, $message) {
+	protected function _notify($request, $message)
+	{
 		$user = $request->getUser();
 		if (!$user) {
 			return;
 		}
-		import('classes.notification.NotificationManager');
 		$notificationMgr = new NotificationManager();
 		$notificationMgr->createTrivialNotification(
 			$user->getId(),
-			NOTIFICATION_TYPE_SUCCESS,
-			array('contents' => $message)
+			Notification::NOTIFICATION_TYPE_SUCCESS,
+			['contents' => $message]
 		);
-	}
-
-	/**
-	 * AjaxFormHandler'ın anladığı temiz bir JSON yanıtı yazıp isteği sonlandır.
-	 * (Page handler'da JSONMessage'ı return etmek çıktı üretmiyor; doğrudan echo ediyoruz.)
-	 * @param $status boolean
-	 */
-	function _jsonExit($status) {
-		import('lib.pkp.classes.core.JSONMessage');
-		$json = new JSONMessage($status);
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=utf-8');
-		}
-		echo $json->getString();
-		exit;
 	}
 }

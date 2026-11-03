@@ -6,13 +6,9 @@
  * Copyright (c) 2026 OJS Services <https://ojs-services.com>
  * Distributed under the GNU GPL v3. For full terms see the LICENSE file.
  *
- * Advanced Licenses Manager - per-year license & copyright holder tool.
- *
- * @ingroup plugins_generic_advancedLicensesManager
+ * Advanced Licenses Manager - per-year / per-issue license & copyright holder tool.
  *
  * @brief Wrapper for the Advanced Licenses Manager plugin.
  */
 
-require_once('AdvancedLicensesManagerPlugin.inc.php');
-
-return new AdvancedLicensesManagerPlugin();
+return new \APP\plugins\generic\advancedLicensesManager\AdvancedLicensesManagerPlugin();
