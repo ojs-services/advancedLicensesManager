@@ -123,6 +123,8 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 			'almYears' => array_values($years),
 			'almIssueGroups' => $issueGroups,
 			'almLicenseOptions' => $licenseOptions,
+			// Uyarı metni, hemen üstteki çekirdek düğmenin ekranda görünen adını kullanır.
+			'almResetLabel' => __('manager.setup.resetPermissions'),
 		));
 
 		$mine = $templateMgr->fetch($this->getTemplateResource('permissionsTab.tpl'));

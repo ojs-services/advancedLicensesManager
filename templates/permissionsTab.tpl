@@ -27,6 +27,7 @@
 					<option value="__custom__">{translate key="manager.distribution.license.other"}</option>
 					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear"}</option>
 				</select>
+				{* tara-yoksay: T19 URL biçimi örneği; dile bağlı metin değil *}
 				<input type="text" name="licenseCustom" class="almLicenseCustom" placeholder="https://..." style="width:100%; margin-top:.4rem; display:none;" />
 			</div>
 
@@ -48,9 +49,10 @@
 	</form>
 {/function}
 
-<div class="pkp_page_content pkp_page_permissions" id="advancedLicensesManager" style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid #ddd;">
+{* Yazı boyu, üstteki çekirdek .pkp_form bölümüyle aynı (.875rem / 1.5rem) *}
+<div class="pkp_page_content pkp_page_permissions" id="advancedLicensesManager" style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid #ddd; font-size:.875rem; line-height:1.5rem;">
 	<h3>{translate key="plugins.generic.advancedLicensesManager.title"}</h3>
-	<p>{translate key="plugins.generic.advancedLicensesManager.intro"}</p>
+	<p>{translate key="plugins.generic.advancedLicensesManager.intro" resetLabel=$almResetLabel}</p>
 
 	{if $almYears|@count}
 

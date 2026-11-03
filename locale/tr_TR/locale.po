@@ -21,7 +21,7 @@ msgid "plugins.generic.advancedLicensesManager.title"
 msgstr "Gelişmiş Lisans Yöneticisi — Yıl / Sayı Bazlı Lisanslama"
 
 msgid "plugins.generic.advancedLicensesManager.intro"
-msgstr "Geçmiş yayınlara lisans ve/veya telif hakkı sahibi uygulayın — Yıl bazlı (bir yılın tüm sayıları) ya da Sayı bazlı (tek bir sayı). Lisans bir Creative Commons seçeneği, özel bir URL veya Temizle (kaldır) olabilir; telif sahibi Yazar, Dergi, özel bir metin veya Temizle olabilir. Bir alanı \"(değiştirme)\" bırakırsanız korunur. Satırları tek tek ya da \"Tümünü Uygula\" ile topluca uygulayın. Telif yılı sayının yılını izler. Not: Sonrasında genel \"Makale İzinlerini Sıfırla\" düğmesini kullanmayın — bu değerlerin üzerine yazar."
+msgstr "Geçmiş yayınlara lisans ve/veya telif hakkı sahibi uygulayın — Yıl bazlı (bir yılın tüm sayıları) ya da Sayı bazlı (tek bir sayı). Lisans bir Creative Commons seçeneği, özel bir URL veya Temizle (kaldır) olabilir; telif sahibi Yazar, Dergi, özel bir metin veya Temizle olabilir. Bir alanı \"(değiştirme)\" bırakırsanız korunur. Satırları tek tek ya da \"Tümünü Uygula\" ile topluca uygulayın. Telif yılı sayının yılını izler. Not: Sonrasında genel \"{$resetLabel}\" düğmesini kullanmayın — bu değerlerin üzerine yazar."
 
 msgid "plugins.generic.advancedLicensesManager.year"
 msgstr "Yıl"
