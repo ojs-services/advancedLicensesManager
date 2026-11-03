@@ -159,6 +159,8 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 			'almApplyBulkUrl' => $dispatcher->url($request, PKPApplication::ROUTE_PAGE, null, 'advancedLicenses', 'applyBulk'),
 			'almApplyLabel' => $this->text('plugins.generic.advancedLicensesManager.apply'),
 			'almApplyAllLabel' => $this->text('plugins.generic.advancedLicensesManager.applyAll'),
+			// Uyarı metni, hemen üstteki çekirdek düğmenin ekranda görünen adını kullanır.
+			'almResetLabel' => __('manager.setup.resetPermissions'),
 		]);
 
 		$mine = $templateMgr->fetch($this->getTemplateResource('permissionsTab.tpl'));

@@ -21,7 +21,7 @@ msgid "plugins.generic.advancedLicensesManager.title"
 msgstr "Advanced Licenses Manager — Per-Year / Per-Issue Licensing"
 
 msgid "plugins.generic.advancedLicensesManager.intro"
-msgstr "Apply a license and/or copyright holder to past publications — By year (all issues of a year) or By issue (a single issue). The license can be a Creative Commons option, a custom URL, or Clear (remove); the copyright holder can be Author, Journal, a custom statement, or Clear. Leave a field on \"(no change)\" to keep it. Apply rows individually, or all changed rows at once with \"Apply All\". The copyright year follows the issue's year. Note: do not use the global \"Reset Article Permissions\" afterwards — it would overwrite these values."
+msgstr "Apply a license and/or copyright holder to past publications — By year (all issues of a year) or By issue (a single issue). The license can be a Creative Commons option, a custom URL, or Clear (remove); the copyright holder can be Author, Journal, a custom statement, or Clear. Leave a field on \"(no change)\" to keep it. Apply rows individually, or all changed rows at once with \"Apply All\". The copyright year follows the issue's year. Note: do not use the global \"{$resetLabel}\" afterwards — it would overwrite these values."
 
 msgid "plugins.generic.advancedLicensesManager.year"
 msgstr "Year"

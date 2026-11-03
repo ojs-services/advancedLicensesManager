@@ -309,8 +309,8 @@ class AdvancedLicensesManagerHandler extends Handler
 		$processed = [];
 		$count = 0;
 
-		// "Dergi" telif değeri tüm yayınlar için aynıdır → bir kez hesapla.
-		$contextName = ($sel['touchHolder'] && $sel['holderMode'] === 'context') ? $context->getName(null) : null;
+		// "Dergi" telif değeri tüm yayınlar için aynıdır → bir kez hesapla (dil => ad).
+		$contextName = ($sel['touchHolder'] && $sel['holderMode'] === 'context') ? (array) $context->getName(null) : null;
 
 		// Telif yılı yalnızca gerçek bir değer uygulanınca ayarlanır (salt temizlemede dokunulmaz).
 		$setYear = ($sel['touchLicense'] && $sel['licenseValue'] !== '')
@@ -343,7 +343,7 @@ class AdvancedLicensesManagerHandler extends Handler
 						}
 						$params['copyrightHolder'] = $this->_allLocales($context, $publication, $authorString);
 					} elseif ($sel['holderMode'] === 'context') {
-						$params['copyrightHolder'] = $contextName;
+						$params['copyrightHolder'] = $this->_allLocales($context, $publication, $contextName);
 					} elseif ($sel['holderMode'] === 'other') {
 						$params['copyrightHolder'] = $this->_allLocales($context, $publication, $sel['holderOther']);
 					} elseif ($sel['holderMode'] === 'clear') {
@@ -399,21 +399,36 @@ class AdvancedLicensesManagerHandler extends Handler
 	/**
 	 * Bir değeri çok-dilli bir diziye dönüştürür: yayının mevcut copyrightHolder
 	 * dilleri + bağlamın desteklediği diller. Böylece hiçbir dilde eski (bayat)
-	 * değer kalmaz; "Temizle"de tüm diller boşaltılır.
+	 * değer kalmaz; "Temizle"de tüm diller boşaltılır. Dil bazlı bir dizi verilirse
+	 * (dergi adı) her dil kendi değerini, değeri olmayan dil birincil dildekini alır.
 	 *
+	 * @param string|array $value
 	 * @return array locale => value
 	 */
 	protected function _allLocales($context, $publication, $value)
 	{
 		$locales = array_keys((array) $publication->getData('copyrightHolder'));
 		$locales = array_merge($locales, (array) $context->getSupportedLocales());
+		if (is_array($value)) {
+			$locales = array_merge($locales, array_keys($value));
+		}
 		$locales = array_unique($locales);
 		if (empty($locales)) {
 			$locales = [$context->getPrimaryLocale()];
 		}
+		$fallback = $value;
+		if (is_array($value)) {
+			$filled = array_filter($value, function ($v) {
+				return (string) $v !== '';
+			});
+			$primary = $context->getPrimaryLocale();
+			$fallback = isset($filled[$primary]) ? $filled[$primary] : (string) current($filled);
+		}
 		$result = [];
 		foreach ($locales as $locale) {
-			$result[$locale] = $value;
+			$result[$locale] = (is_array($value) && isset($value[$locale]) && (string) $value[$locale] !== '')
+				? $value[$locale]
+				: $fallback;
 		}
 		return $result;
 	}

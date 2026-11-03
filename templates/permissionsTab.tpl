@@ -50,9 +50,10 @@
 	</form>
 {/function}
 
-<div class="pkp_page_content pkp_page_permissions" id="advancedLicensesManager" style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid #ddd;">
+{* Yazı boyu, üstteki çekirdek .pkp_form bölümüyle aynı (OJS 3.4/3.5: .875rem / 1.5rem) *}
+<div class="pkp_page_content pkp_page_permissions" id="advancedLicensesManager" style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid #ddd; font-size:.875rem; line-height:1.5rem;">
 	<h3>{translate key="plugins.generic.advancedLicensesManager.title" locale=$almLocale}</h3>
-	<p>{translate key="plugins.generic.advancedLicensesManager.intro" locale=$almLocale}</p>
+	<p>{translate key="plugins.generic.advancedLicensesManager.intro" locale=$almLocale resetLabel=$almResetLabel}</p>
 
 	{if $almYears|@count}
 
