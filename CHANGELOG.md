@@ -1,35 +1,44 @@
 # Changelog — Advanced Licenses Manager
 
-## 1.2.0.0 — 2026-06-16
+Gereksinim: OJS 3.3 için 1.x sürümleri (PHP 7.4–8.1); OJS 3.4 ve 3.5 için 2.x sürümleri (PHP: OJS'in istediği sürüm).
+
+## 2.0.0.0 — 2026-11-04 · OJS 3.4–3.5
+
+- OJS 3.4 ve 3.5 desteği; özellikler OJS 3.3 sürümüyle (1.2.1.0) aynı.
+- Eklentinin çevirisi olmayan arayüz dillerinde metinler İngilizce görünür (OJS 3.3'teki gibi).
+- OJS 3.4/3.5'te İzinler sekmesini kullanabilen herkes (dergi yöneticisi ve site yöneticisi) tabloyu da kullanabilir.
+
+## 1.2.1.0 — 2026-11-04 · OJS 3.3
+
+- "Dergi" telif sahibi artık derginin bütün dillerine yazılır (dergi adının o dilde karşılığı yoksa birincil dildeki ad); başka bir dilde eski telif metni kalmaz.
+- Tablonun altındaki uyarı, "Makale İzinlerini Sıfırla" düğmesinin ekranda görünen adını her arayüz dilinde kullanır.
+- Tablonun yazı boyu, İzinler sekmesindeki OJS bölümüyle aynı.
+- README İngilizce (README.md) ve Türkçe (README_TR.md) olarak ayrıldı.
+
+## 1.2.0.0 — 2026-06-16 · OJS 3.3
 
 - Lisans alanına "Other license URL" (özel URL) seçeneği eklendi — http(s) olarak doğrulanır.
 - Hem lisans hem telif alanına "Temizle" seçeneği: ilgili bilgiyi tamamen kaldırır (yayın lisans/telif bilgisiz kalır).
 - Sayı bazlı listeleme: üstte "Yıl bazlı / Sayı bazlı" geçişi; sayı modunda sayılar yıl alt-başlıkları altında listelenir.
-- Tekil ve toplu uygulama her iki modda da çalışır (ortak `_resolveTarget` + `_applyToTarget`).
+- Tekil ve toplu uygulama her iki modda da çalışır.
 
-## 1.1.0.0 — 2026-06-16
+## 1.1.0.0 — 2026-06-16 · OJS 3.3
 
 - "Tümünü Uygula" / "Apply All": değiştirilen tüm yılları tek seferde uygula; "(değiştirme)" bırakılan satırlara dokunma.
 - Uygulama sayfası açıklamasına toplu uygulama bilgisi eklendi.
-- Tekil ve toplu uygulama ortak yardımcıları paylaşır (kod tekrarı giderildi).
 
-## 1.0.1.0 — 2026-06-15
+## 1.0.1.0 — 2026-06-15 · OJS 3.3
 
-Yayın öncesi güvenlik/kod incelemesi sonrası sertleştirme:
+- Lisans adresi sunucuda OJS'in Creative Commons listesine karşı doğrulanır; listede olmayan adresler reddedilir.
+- Yalnız seçilen yılın sayılarındaki makaleler yüklenir; büyük dergilerde daha hızlı.
+- Telif sahibi derginin desteklediği bütün dillere yazılır; aynı yayın iki kez güncellenmez.
+- Form alanlarında ekran okuyucu etiketleri; dar ekranda satırlar alt alta dizilir.
+- Uygulama sayfası açıklamasına telif yılı bilgisi eklendi; lisans dosyası ve README'de sürüm gereksinimleri.
 
-- Güvenlik: `licenseUrl`, OJS'in CC listesine karşı sunucu tarafında doğrulanır (whitelist) — keyfi/`javascript:` URL reddedilir.
-- Performans: yalnızca hedef yıldaki sayılara ait gönderiler yüklenir (`getMany` + issueIds), tüm dergi taranmaz.
-- Telif sahibi tüm desteklenen dillere yazılır (çok dilli tutarlılık).
-- Aynı yayını iki kez güncellememe koruması.
-- Erişilebilirlik: form alanlarında `aria-label`; responsive `flex-wrap`.
-- `header()` için `headers_sent()` koruması.
-- Uygulama sayfası açıklamasına telif yılı bilgisi eklendi.
-- GPL v3 `LICENSE` dosyası; README sürüm matrisi (OJS 3.3.x, PHP 7.4–8.1).
-
-## 1.0.0.0 — 2026-06-15
+## 1.0.0.0 — 2026-06-15 · OJS 3.3
 
 - İlk sürüm.
-- İzinler (Tools → Permissions) sayfasına yıl × lisans/telif tablosu enjeksiyonu.
-- Yıl bazlı `licenseUrl`, `copyrightHolder` (Yazar/Dergi/Diğer) ve `copyrightYear` uygulaması.
-- Manager yetkisi + CSRF korumalı `apply` handler'ı.
-- en_US ve tr_TR yerelleştirmeleri.
+- İzinler (Araçlar → İzinler) sayfasına yıl × lisans/telif tablosu.
+- Yıl bazlı lisans, telif sahibi (Yazar/Dergi/Diğer) ve telif yılı uygulaması.
+- Yalnız dergi yöneticisi kullanabilir; istekler CSRF korumalı.
+- İngilizce ve Türkçe arayüz.
