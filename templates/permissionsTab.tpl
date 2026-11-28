@@ -24,7 +24,7 @@
 					{foreach from=$almLicenseOptions key=almUrl item=almLabel}
 						<option value="{$almUrl|escape}">{$almLabel|escape}</option>
 					{/foreach}
-					<option value="__custom__">{translate key="manager.distribution.license.other"}</option>
+					<option value="__custom__">{$almCoreLabels.licenseOther|escape}</option>
 					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear"}</option>
 				</select>
 				{* tara-yoksay: T19 URL biçimi örneği; dile bağlı metin değil *}
@@ -34,9 +34,9 @@
 			<div style="flex:1 1 240px;">
 				<select name="copyrightHolderType" class="almHolderType" style="width:100%;" aria-label="{translate key="plugins.generic.advancedLicensesManager.copyrightHolder"} {$rowlabel|escape}">
 					<option value="">{translate key="plugins.generic.advancedLicensesManager.noChange"}</option>
-					<option value="author">{translate key="user.role.author"}</option>
-					<option value="context">{translate key="context.context"}</option>
-					<option value="other">{translate key="submission.copyrightHolder.other"}</option>
+					<option value="author">{$almCoreLabels.holderAuthor|escape}</option>
+					<option value="context">{$almCoreLabels.holderJournal|escape}</option>
+					<option value="other">{$almCoreLabels.holderOther|escape}</option>
 					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear"}</option>
 				</select>
 				<input type="text" name="copyrightHolderOther" class="almHolderOther" placeholder="{translate key="plugins.generic.advancedLicensesManager.holderOtherPlaceholder"}" style="width:100%; margin-top:.4rem; display:none;" />

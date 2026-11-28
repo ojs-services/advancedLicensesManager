@@ -159,6 +159,14 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 			LOCALE_COMPONENT_PKP_MANAGER,    // manager.distribution.license.other ("Other license URL")
 			LOCALE_COMPONENT_APP_COMMON      // context.context
 		);
+		// Aynı bileşenler İngilizce de: dilin çekirdek çevirisinde eksik metin için (_coreText).
+		AppLocale::requireComponents(
+			LOCALE_COMPONENT_PKP_SUBMISSION,
+			LOCALE_COMPONENT_PKP_USER,
+			LOCALE_COMPONENT_PKP_MANAGER,
+			LOCALE_COMPONENT_APP_COMMON,
+			'en_US'
+		);
 
 		// Yayımlanmış sayıları topla: yıl listesi + yıla göre gruplanmış sayılar.
 		$issueDao = DAORegistry::getDAO('IssueDAO');
@@ -182,20 +190,42 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 		// Lisans seçenekleri: dağıtım ayarlarındaki ile aynı CC listesi.
 		$licenseOptions = array();
 		foreach (Application::getCCLicenseOptions() as $url => $localeKey) {
-			$licenseOptions[$url] = __($localeKey);
+			$licenseOptions[$url] = $this->_coreText($localeKey);
 		}
 
 		$templateMgr->assign(array(
 			'almYears' => array_values($years),
 			'almIssueGroups' => $issueGroups,
 			'almLicenseOptions' => $licenseOptions,
+			// Tablonun kullandığı çekirdek etiketleri (seçenek adları).
+			'almCoreLabels' => array(
+				'licenseOther' => $this->_coreText('manager.distribution.license.other'),
+				'holderAuthor' => $this->_coreText('user.role.author'),
+				'holderJournal' => $this->_coreText('context.context'),
+				'holderOther' => $this->_coreText('submission.copyrightHolder.other'),
+			),
 			// Uyarı metni, hemen üstteki çekirdek düğmenin ekranda görünen adını kullanır.
-			'almResetLabel' => __('manager.setup.resetPermissions'),
+			'almResetLabel' => $this->_coreText('manager.setup.resetPermissions'),
 		));
 
 		$mine = $templateMgr->fetch($this->getTemplateResource('permissionsTab.tpl'));
 		$args[4] = $original . $mine;
 		return true;
+	}
+
+	/**
+	 * Tablonun gösterdiği bir OJS çekirdek metni. Dilin çekirdek çevirisinde o metin
+	 * yoksa (ör. OJS 3.3 it_IT'de submission.copyrightHolder.other boş) "##anahtar##"
+	 * yerine çekirdeğin İngilizcesi gösterilir. OJS'in kendi metinleri değiştirilmez.
+	 * @param $key string
+	 * @return string
+	 */
+	function _coreText($key) {
+		$text = __($key);
+		if (strpos($text, '##') === 0) {
+			$text = __($key, array(), 'en_US');
+		}
+		return $text;
 	}
 
 	/**
