@@ -23,6 +23,7 @@ if (!class_exists('PKP\core\PKPApplication', false)) {
 	// so return a placeholder that adds no hooks and says what to install.
 	// tara-yoksay: P04 (import() runs only on OJS 3.3, where it exists)
 	import('lib.pkp.classes.plugins.GenericPlugin');
+	// tara-yoksay: P06 (runs only on OJS 3.3, where this placeholder class is global)
 	if (!class_exists('AdvancedLicensesManagerPlugin', false)) {
 		class AdvancedLicensesManagerPlugin extends GenericPlugin
 		{
