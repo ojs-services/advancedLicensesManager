@@ -20,6 +20,12 @@ import('lib.pkp.classes.plugins.GenericPlugin');
 
 class AdvancedLicensesManagerPlugin extends GenericPlugin {
 
+	/** Every locale key of this plugin starts with this */
+	const LOCALE_PREFIX = 'plugins.generic.advancedLicensesManager.';
+
+	/** @var bool the English fallback is registered in this request already */
+	private static $_englishFallbackRegistered = false;
+
 	/**
 	 * @copydoc Plugin::getDisplayName()
 	 */
@@ -39,16 +45,76 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin {
 	 */
 	function register($category, $path, $mainContextId = null) {
 		// parent::register() ayrıca LazyLoadPlugin üzerinden locale .po dosyalarını yükler.
-		if (parent::register($category, $path, $mainContextId)) {
-			if ($this->getEnabled($mainContextId)) {
-				// 1) İzinler sayfasına yıl tablosunu enjekte et.
-				HookRegistry::register('TemplateManager::fetch', array($this, 'injectPermissionsTab'));
-				// 2) "Uygula" POST isteğini karşılayacak handler'ı kaydet.
-				HookRegistry::register('LoadHandler', array($this, 'setupApplyHandler'));
-			}
-			return true;
+		$success = parent::register($category, $path, $mainContextId);
+		// "Etkin mi" denetiminden önce: eklenti listesi kapalı eklentinin adını ve
+		// açıklamasını da gösterir.
+		$this->_registerEnglishFallback();
+		if ($success && $this->getEnabled($mainContextId)) {
+			// 1) İzinler sayfasına yıl tablosunu enjekte et.
+			HookRegistry::register('TemplateManager::fetch', array($this, 'injectPermissionsTab'));
+			// 2) "Uygula" POST isteğini karşılayacak handler'ı kaydet.
+			HookRegistry::register('LoadHandler', array($this, 'setupApplyHandler'));
 		}
-		return false;
+		return $success;
+	}
+
+	/**
+	 * English fallback for this plugin's own texts: in a language the plugin
+	 * has no file for (or a key missing from a file it has) OJS 3.3 would
+	 * show "##key##". OJS calls this hook only for a key it did not find;
+	 * the hook answers only keys with this plugin's prefix, from the English
+	 * file read directly. The file is not registered for the language, so
+	 * OJS's and other plugins' texts are never touched.
+	 */
+	private function _registerEnglishFallback() {
+		if (self::$_englishFallbackRegistered) return; // the plugin may be set up more than once in a request
+		self::$_englishFallbackRegistered = true;
+		$this->_refreshLocaleCache();
+		$englishPath = $this->getPluginPath() . '/locale/en_US/locale.po';
+		HookRegistry::register('PKPLocale::translate', function ($hookName, $args) use ($englishPath) {
+			$key = (string) $args[0];
+			$locale = (string) $args[2];
+			$value =& $args[4];
+			if ($locale === 'en_US' || strpos($key, self::LOCALE_PREFIX) !== 0) return false;
+			static $english = null;
+			if ($english === null) {
+				import('lib.pkp.classes.i18n.LocaleFile');
+				$english = new LocaleFile('en_US', $englishPath);
+			}
+			$text = $english->isValid() ? $english->translate($key, (array) $args[1]) : null;
+			if ($text === null) return false; // not in English either: stays ##key##
+			$value = $text;
+			return true;
+		});
+	}
+
+	/**
+	 * OJS 3.3 keeps a compiled copy of each locale file (cache/fc-locale-
+	 * <md5 of its path>.php) and rebuilds it only when the file is newer
+	 * than the copy. Files from a package carry the time the package was
+	 * built: a copy written after that (data cache cleared in between)
+	 * would keep the previous version's texts after an upgrade, new texts
+	 * would show as ##key## and the English fallback (same copy) could not
+	 * help. A signature of this plugin's locale files (size and time) is
+	 * kept; when it changes, only their compiled copies are removed.
+	 */
+	private function _refreshLocaleCache() {
+		$dir = $this->getPluginPath() . '/locale';
+		$files = array();
+		foreach ((array) @scandir($dir) as $locale) {
+			// The same path string OJS uses (Plugin::getLocaleFilename()), so the same cache name.
+			if ($locale !== '.' && $locale !== '..' && is_file("$dir/$locale/locale.po")) $files[] = "$dir/$locale/locale.po";
+		}
+		$signature = '';
+		foreach ($files as $file) $signature .= $file . ':' . filesize($file) . ':' . filemtime($file) . ';';
+		$signature = md5($signature);
+		import('lib.pkp.classes.cache.CacheManager');
+		$cacheDir = CacheManager::getFileCachePath();
+		$marker = $cacheDir . DIRECTORY_SEPARATOR . 'advancedLicensesManager' . DIRECTORY_SEPARATOR . 'locale-files.txt';
+		if (@file_get_contents($marker) === $signature) return;
+		foreach ($files as $file) @unlink($cacheDir . DIRECTORY_SEPARATOR . 'fc-locale-' . md5($file) . '.php');
+		if (!is_dir(dirname($marker))) @mkdir(dirname($marker), 0775, true);
+		@file_put_contents($marker, $signature);
 	}
 
 	/**

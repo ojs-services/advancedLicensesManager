@@ -58,14 +58,10 @@ class AdvancedLicensesManagerHandler extends Handler {
 	 * @param $request PKPRequest
 	 */
 	function apply($args, $request) {
-		if (!$request->checkCSRF()) {
+		if (!$this->_isAllowedRequest($request)) {
 			return $this->_jsonExit(false);
 		}
-
 		$context = $request->getContext();
-		if (!$context) {
-			return $this->_jsonExit(false);
-		}
 
 		$mode = (string) $request->getUserVar('mode'); // 'year' | 'issue'
 		$key = (int) $request->getUserVar('key');
@@ -108,14 +104,10 @@ class AdvancedLicensesManagerHandler extends Handler {
 	 * @param $request PKPRequest
 	 */
 	function applyBulk($args, $request) {
-		if (!$request->checkCSRF()) {
+		if (!$this->_isAllowedRequest($request)) {
 			return $this->_jsonExit(false);
 		}
-
 		$context = $request->getContext();
-		if (!$context) {
-			return $this->_jsonExit(false);
-		}
 
 		$mode = (string) $request->getUserVar('mode');
 		$rows = $request->getUserVar('rows');
@@ -161,6 +153,25 @@ class AdvancedLicensesManagerHandler extends Handler {
 			__('plugins.generic.advancedLicensesManager.appliedBulk', array('count' => $totalCount, 'rows' => $appliedRows))
 		);
 		return $this->_jsonExit(true);
+	}
+
+	/**
+	 * İşlemin içindeki ikinci denetim (authorize() politikalarına ek olarak):
+	 * yalnız POST, geçerli CSRF belirteci ve bu dergide yönetici rolü olan kullanıcı.
+	 * @param $request PKPRequest
+	 * @return boolean
+	 */
+	function _isAllowedRequest($request) {
+		if (!$request->isPost() || !$request->checkCSRF()) {
+			return false;
+		}
+		$context = $request->getContext();
+		$user = $request->getUser();
+		if (!$context || !$user) {
+			return false;
+		}
+		$roleDao = DAORegistry::getDAO('RoleDAO'); /* @var $roleDao RoleDAO */
+		return (bool) $roleDao->userHasRole($context->getId(), $user->getId(), ROLE_ID_MANAGER);
 	}
 
 	/**

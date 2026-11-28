@@ -22,15 +22,15 @@ OJS, tüm dergi için yalnızca tek bir lisans ve telif politikası belirlemeniz
 - **Tek bir satırı** uygulayın ya da **Tümünü Uygula** ile değiştirdiğiniz tüm satırları tek seferde güncelleyin. *"(değiştirme)"* bırakılan satırlara dokunulmaz.
 - Her makalenin **telif yılını** ait olduğu sayının yılına otomatik ayarlar.
 - Güncellemeleri **derginizin tüm dillerinde** yazar; böylece okuyucu hangi dili kullanıyorsa doğru metin görünür.
-- **İngilizce ve Türkçe** olarak sunulur; diğer arayüz dillerinde metinler İngilizce görünür.
+- **İngilizce ve Türkçe** olarak sunulur. Diğer arayüz dillerinde ve çeviride eksik kalan her metinde İngilizce metin görünür.
 
 ## Sürümler ve gereksinimler
 **OJS 3.3, 3.4 ve 3.5** ile çalışır. OJS sürümünüze uygun paketi indirin:
 
 | OJS | Eklenti sürümü | Paket | PHP |
 |-----|----------------|-------|-----|
-| 3.3.x | 1.2.1.0 | `advancedLicensesManager-ojs3.3-1.2.1.0.tar.gz` | 7.4 – 8.1 |
-| 3.4.x ve 3.5.x | 2.0.0.0 | `advancedLicensesManager-ojs3.4-3.5-2.0.0.0.tar.gz` | OJS'in istediği sürüm (3.4: 8.0+, 3.5: 8.2+) |
+| 3.3.x | 1.2.2.0 | `advancedLicensesManager-ojs3.3-1.2.2.0.tar.gz` | 7.4 – 8.1 |
+| 3.4.x ve 3.5.x | 2.0.1.0 | `advancedLicensesManager-ojs3.4-3.5-2.0.1.0.tar.gz` | OJS'in istediği sürüm (3.4: 8.0+, 3.5: 8.2+) |
 
 Eklenti, OJS sürümünüzün desteklediği her veritabanıyla çalışır.
 
@@ -42,6 +42,8 @@ Eklenti, OJS sürümünüzün desteklediği her veritabanıyla çalışır.
 **B — Elle**
 1. Paketi açıp `advancedLicensesManager` klasörünü `plugins/generic/` içine kopyalayın.
 2. *Ayarlar → Web Sitesi → Eklentiler* → **Advanced Licenses Manager**'ı etkinleştirin.
+
+Yanlış OJS sürümünün paketi hiçbir şey yapmaz ve siteyi etkilemez; OJS 3.3'te *Advanced Licenses Manager (wrong package)* olarak listelenir. Onu silip OJS sürümünüze uygun paketi yükleyin. OJS'i 3.3'ten 3.4 ya da 3.5'e yükselttikten sonra 3.4–3.5 paketini kurun.
 
 ## Kullanım
 1. **Araçlar → İzinler** sayfasını açın.
