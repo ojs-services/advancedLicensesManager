@@ -161,7 +161,7 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 		// Lisans seçenekleri: dağıtım ayarlarındaki ile aynı CC listesi (çekirdekten).
 		$licenseOptions = [];
 		foreach (Application::getCCLicenseOptions() as $url => $localeKey) {
-			$licenseOptions[$url] = __($localeKey);
+			$licenseOptions[$url] = $this->_coreText($localeKey);
 		}
 
 		$dispatcher = $request->getDispatcher();
@@ -169,15 +169,33 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 			'almYears' => array_values($years),
 			'almIssueGroups' => $issueGroups,
 			'almLicenseOptions' => $licenseOptions,
+			// Tablonun kullandığı çekirdek etiketleri (seçenek adları).
+			'almCoreLabels' => [
+				'licenseOther' => $this->_coreText('manager.distribution.license.other'),
+				'holderAuthor' => $this->_coreText('user.role.author'),
+				'holderJournal' => $this->_coreText('context.context'),
+				'holderOther' => $this->_coreText('submission.copyrightHolder.other'),
+			],
 			'almApplyUrl' => $dispatcher->url($request, PKPApplication::ROUTE_PAGE, null, 'advancedLicenses', 'apply'),
 			'almApplyBulkUrl' => $dispatcher->url($request, PKPApplication::ROUTE_PAGE, null, 'advancedLicenses', 'applyBulk'),
 			// Uyarı metni, hemen üstteki çekirdek düğmenin ekranda görünen adını kullanır.
-			'almResetLabel' => __('manager.setup.resetPermissions'),
+			'almResetLabel' => $this->_coreText('manager.setup.resetPermissions'),
 		]);
 
 		$mine = $templateMgr->fetch($this->getTemplateResource('permissionsTab.tpl'));
 		$args[4] = $original . $mine;
 		return true;
+	}
+
+	/**
+	 * Tablonun gösterdiği bir OJS çekirdek metni. Dilin çekirdek çevirisinde o metin
+	 * yoksa "##anahtar##" yerine çekirdeğin İngilizcesi gösterilir. OJS'in kendi
+	 * metinleri değiştirilmez.
+	 */
+	protected function _coreText(string $key): string
+	{
+		$text = __($key);
+		return strpos($text, '##') === 0 ? __($key, [], 'en') : $text;
 	}
 
 	/**
