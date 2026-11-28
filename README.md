@@ -43,7 +43,7 @@ The plugin works with any database your OJS version supports.
 1. Extract the package and copy the `advancedLicensesManager` folder into `plugins/generic/`.
 2. *Settings → Website → Plugins* → enable **Advanced Licenses Manager**.
 
-A package for the wrong OJS version does nothing and does not affect the site; on OJS 3.3 it is listed as *Advanced Licenses Manager (wrong package)*. Delete it and upload the package for your OJS version. After upgrading OJS from 3.3 to 3.4 or 3.5, install the 3.4–3.5 package.
+A package for the wrong OJS version does nothing and does not affect the site; it is listed as *Advanced Licenses Manager (wrong package)*. On OJS 3.3, delete it and upload the 3.3 package. On OJS 3.4 or 3.5, use **Upgrade** on it and upload the 3.4–3.5 package. This is also what you see after upgrading OJS from 3.3 to 3.4 or 3.5 with the plugin installed.
 
 ## Usage
 1. Open **Tools → Permissions**.
