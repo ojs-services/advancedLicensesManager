@@ -18,6 +18,7 @@ OJS lets you set only one license and copyright policy for the whole journal, an
 
 ## What it does
 - Adds a table to **Tools → Permissions** — list **by year** (all issues of a year) or **by issue** (a single issue).
+- Used by the same people who can open **Tools → Permissions**: journal managers on OJS 3.3; journal managers and site administrators on OJS 3.4 and 3.5.
 - For each row choose a **license** — a **Creative Commons** option, **your own custom URL**, or **Clear** to remove it — and a **copyright holder** — Author, Journal, a custom statement, or **Clear**.
 - Apply **a single row**, or use **Apply All** to update every changed row at once. Rows left on *"(no change)"* are not touched.
 - Sets each article's **copyright year** to the year of its issue automatically.
