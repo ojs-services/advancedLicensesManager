@@ -22,7 +22,7 @@ OJS lets you set only one license and copyright policy for the whole journal, an
 - For each row choose a **license** — a **Creative Commons** option, **your own custom URL**, or **Clear** to remove it — and a **copyright holder** — Author, Journal, a custom statement, or **Clear**.
 - Apply **a single row**, or use **Apply All** to update every changed row at once. Rows left on *"(no change)"* are not touched.
 - Sets each article's **copyright year** to the year of its issue automatically.
-- Writes the updates in **all of your journal's languages**, so the correct text appears whichever language a reader is viewing.
+- Writes the updates in **all of your journal's languages** and in each article's own language, so the correct text appears whichever language a reader is viewing and in the article's metadata.
 - Available in **English and Turkish**. In other interface languages, and for any text a translation is missing, the English text is shown.
 
 ## Versions and requirements

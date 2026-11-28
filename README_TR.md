@@ -22,7 +22,7 @@ OJS, tüm dergi için yalnızca tek bir lisans ve telif politikası belirlemeniz
 - Her satır için bir **lisans** — bir **Creative Commons** seçeneği, **kendi özel URL'niz** ya da **Temizle** (kaldır) — ve bir **telif hakkı sahibi** — Yazar, Dergi, özel bir metin ya da **Temizle** — seçersiniz.
 - **Tek bir satırı** uygulayın ya da **Tümünü Uygula** ile değiştirdiğiniz tüm satırları tek seferde güncelleyin. *"(değiştirme)"* bırakılan satırlara dokunulmaz.
 - Her makalenin **telif yılını** ait olduğu sayının yılına otomatik ayarlar.
-- Güncellemeleri **derginizin tüm dillerinde** yazar; böylece okuyucu hangi dili kullanıyorsa doğru metin görünür.
+- Güncellemeleri **derginizin tüm dillerinde** ve her makalenin kendi dilinde yazar; böylece okuyucu hangi dili kullanıyorsa ve makalenin üst verisinde doğru metin görünür.
 - **İngilizce ve Türkçe** olarak sunulur. Diğer arayüz dillerinde ve çeviride eksik kalan her metinde İngilizce metin görünür.
 
 ## Sürümler ve gereksinimler

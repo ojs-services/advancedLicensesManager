@@ -417,6 +417,10 @@ class AdvancedLicensesManagerHandler extends Handler
 	{
 		$locales = array_keys((array) $publication->getData('copyrightHolder'));
 		$locales = array_merge($locales, (array) $context->getSupportedLocales());
+		// Makalenin kendi dili de: OJS'in Dublin Core üst verisi (DC.Rights) telif sahibini o dilde okur.
+		if ((string) $publication->getData('locale') !== '') {
+			$locales[] = (string) $publication->getData('locale');
+		}
 		if (is_array($value)) {
 			$locales = array_merge($locales, array_keys($value));
 		}

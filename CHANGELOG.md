@@ -5,6 +5,8 @@ Gereksinim: OJS 3.3 için 1.x sürümleri (PHP 7.4–8.1); OJS 3.4 ve 3.5 için 
 ## 2.0.1.0 — 2026-11-28 · OJS 3.4–3.5
 
 - Çeviride eksik kalan tek tek metinler de İngilizce görünür; `##…##` hiçbir dilde görünmez (2.0.0.0'da yalnız eklentinin hiç çevirisi olmayan dillerde İngilizceydi).
+- Telif sahibi makalenin kendi dilinde de yazılır: dergi arayüz dillerinden başka bir dildeki makalede de OJS'in Dublin Core üst verisi (DC.Rights) telif satırını gösterir.
+- Tablodaki OJS seçenek adlarından biri arayüz dilinin OJS çevirisinde yoksa `##…##` yerine OJS'in İngilizcesi görünür.
 - Yanlış sürümün paketi siteyi bozmaz: bu paket OJS 3.3'e yüklenirse "Advanced Licenses Manager (wrong package)" olarak listelenir ve hiçbir şey yapmaz.
 - Uygula ve Tümünü Uygula yalnız POST isteğiyle çalışır; işlem, yetkiyi kendi içinde de denetler.
 - Paket bilgisine OJS uyumluluk listesi eklendi (3.4.0.x, 3.5.0.x).
@@ -13,6 +15,8 @@ Gereksinim: OJS 3.3 için 1.x sürümleri (PHP 7.4–8.1); OJS 3.4 ve 3.5 için 
 
 - Eklentinin çevirisi olmayan arayüz dillerinde (ör. İtalyanca) ve çeviride eksik kalan metinlerde İngilizce görünür; `##…##` görünmez.
 - Güncellemeden sonra eklentinin yeni ya da değişen metinleri hemen görünür: eklentinin dil dosyaları değişince OJS'in derlenmiş dil kopyası yenilenir.
+- Telif sahibi makalenin kendi dilinde de yazılır: dergi arayüz dillerinden başka bir dildeki makalede de OJS'in Dublin Core üst verisi (DC.Rights) telif satırını gösterir.
+- Tablodaki OJS seçenek adlarından biri arayüz dilinin OJS çevirisinde yoksa (ör. OJS 3.3 İtalyancasında "Özel telif hakkı bildirimi") `##…##` yerine OJS'in İngilizcesi görünür.
 - OJS 3.4/3.5'e yanlışlıkla yüklenen ya da OJS yükseltmesinden sonra klasörde kalan bu paket siteyi bozmaz, hiçbir şey yapmaz; eklenti listesinde "Advanced Licenses Manager (wrong package)" olarak görünür ve Yükselt ile 3.4–3.5 paketine geçilir.
 - Uygula ve Tümünü Uygula yalnız POST isteğiyle çalışır; işlem, yetkiyi kendi içinde de denetler.
 - Paket bilgisine OJS uyumluluk listesi eklendi (3.3.0.x).
