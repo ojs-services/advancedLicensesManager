@@ -24,27 +24,22 @@ use APP\handler\Handler;
 use APP\notification\Notification;
 use APP\notification\NotificationManager;
 use PKP\core\JSONMessage;
+use PKP\core\PKPApplication;
 use PKP\security\authorization\ContextAccessPolicy;
 use PKP\security\Role;
 use PKP\userGroup\UserGroup;
 
 class AdvancedLicensesManagerHandler extends Handler
 {
-	/** @var AdvancedLicensesManagerPlugin */
-	protected $plugin;
-
 	/** @var \Traversable|null Bağlamın yazar rolündeki kullanıcı grupları (istek başına bir kez) */
 	protected $authorUserGroups = null;
 
 	/**
 	 * Constructor
-	 *
-	 * @param AdvancedLicensesManagerPlugin $plugin
 	 */
-	public function __construct($plugin)
+	public function __construct()
 	{
 		parent::__construct();
-		$this->plugin = $plugin;
 		// İzinler sekmesiyle aynı kitle: OJS 3.4/3.5 bu sekmeyi yöneticiye ve site yöneticisine açar.
 		$this->addRoleAssignment(
 			[Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN],
@@ -70,14 +65,10 @@ class AdvancedLicensesManagerHandler extends Handler
 	 */
 	public function apply($args, $request)
 	{
-		if (!$request->checkCSRF()) {
+		if (!$this->_isAllowedRequest($request)) {
 			return new JSONMessage(false);
 		}
-
 		$context = $request->getContext();
-		if (!$context) {
-			return new JSONMessage(false);
-		}
 
 		$mode = (string) $request->getUserVar('mode'); // 'year' | 'issue'
 		$key = (int) $request->getUserVar('key');
@@ -92,7 +83,7 @@ class AdvancedLicensesManagerHandler extends Handler
 			$request->getUserVar('copyrightHolderOther')
 		);
 		if (!$sel['touchLicense'] && !$sel['touchHolder']) {
-			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
 			return new JSONMessage(true);
 		}
 
@@ -106,7 +97,7 @@ class AdvancedLicensesManagerHandler extends Handler
 
 		$this->_notify(
 			$request,
-			$this->plugin->text('plugins.generic.advancedLicensesManager.applied', ['count' => $count])
+			__('plugins.generic.advancedLicensesManager.applied', ['count' => $count])
 		);
 		return new JSONMessage(true);
 	}
@@ -122,19 +113,15 @@ class AdvancedLicensesManagerHandler extends Handler
 	 */
 	public function applyBulk($args, $request)
 	{
-		if (!$request->checkCSRF()) {
+		if (!$this->_isAllowedRequest($request)) {
 			return new JSONMessage(false);
 		}
-
 		$context = $request->getContext();
-		if (!$context) {
-			return new JSONMessage(false);
-		}
 
 		$mode = (string) $request->getUserVar('mode');
 		$rows = $request->getUserVar('rows');
 		if (!in_array($mode, ['year', 'issue'], true) || !is_array($rows) || empty($rows)) {
-			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
 			return new JSONMessage(true);
 		}
 
@@ -165,15 +152,36 @@ class AdvancedLicensesManagerHandler extends Handler
 		}
 
 		if ($appliedRows === 0) {
-			$this->_notify($request, $this->plugin->text('plugins.generic.advancedLicensesManager.nothingSelected'));
+			$this->_notify($request, __('plugins.generic.advancedLicensesManager.nothingSelected'));
 			return new JSONMessage(true);
 		}
 
 		$this->_notify(
 			$request,
-			$this->plugin->text('plugins.generic.advancedLicensesManager.appliedBulk', ['count' => $totalCount, 'rows' => $appliedRows])
+			__('plugins.generic.advancedLicensesManager.appliedBulk', ['count' => $totalCount, 'rows' => $appliedRows])
 		);
 		return new JSONMessage(true);
+	}
+
+	/**
+	 * İşlemin içindeki ikinci denetim (authorize() politikalarına ek olarak):
+	 * yalnız POST, geçerli CSRF belirteci ve bu dergide yönetici ya da site
+	 * yöneticisi olan kullanıcı (İzinler sekmesinin OJS 3.4/3.5'teki kitlesi).
+	 *
+	 * @param \PKP\core\PKPRequest $request
+	 */
+	protected function _isAllowedRequest($request): bool
+	{
+		if (!$request->isPost() || !$request->checkCSRF()) {
+			return false;
+		}
+		$context = $request->getContext();
+		$user = $request->getUser();
+		if (!$context || !$user) {
+			return false;
+		}
+		return $user->hasRole([Role::ROLE_ID_MANAGER], $context->getId())
+			|| $user->hasRole([Role::ROLE_ID_SITE_ADMIN], PKPApplication::CONTEXT_ID_NONE);
 	}
 
 	/**

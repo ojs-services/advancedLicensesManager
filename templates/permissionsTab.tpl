@@ -6,7 +6,7 @@
  *
  * Advanced Licenses Manager — yıl/sayı bazlı lisans / telif hakkı sahibi tablosu.
  * İzinler (Tools > Permissions) sayfasının altına çalışma anında enjekte edilir.
- * Eklenti metinleri locale=$almLocale ile çevrilir: arayüz dili eklentide yoksa İngilizce.
+ * Çevirisi olmayan eklenti metinleri İngilizce görünür (eklenti sınıfındaki Locale::translate kancası).
  *}
 
 {* Tek bir satırı (yıl veya sayı) üreten yeniden kullanılabilir fonksiyon *}
@@ -20,31 +20,31 @@
 			<div style="flex:0 0 210px; padding-top:.45rem;"><strong>{$rowlabel|escape}</strong></div>
 
 			<div style="flex:1 1 230px;">
-				<select name="licenseUrl" class="almLicenseSel" style="width:100%;" aria-label="{translate key="plugins.generic.advancedLicensesManager.license" locale=$almLocale} {$rowlabel|escape}">
-					<option value="">{translate key="plugins.generic.advancedLicensesManager.noChange" locale=$almLocale}</option>
+				<select name="licenseUrl" class="almLicenseSel" style="width:100%;" aria-label="{translate key="plugins.generic.advancedLicensesManager.license"} {$rowlabel|escape}">
+					<option value="">{translate key="plugins.generic.advancedLicensesManager.noChange"}</option>
 					{foreach from=$almLicenseOptions key=almUrl item=almLabel}
 						<option value="{$almUrl|escape}">{$almLabel|escape}</option>
 					{/foreach}
 					<option value="__custom__">{translate key="manager.distribution.license.other"}</option>
-					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear" locale=$almLocale}</option>
+					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear"}</option>
 				</select>
 				{* tara-yoksay: T19 URL biçimi örneği; dile bağlı metin değil *}
 				<input type="text" name="licenseCustom" class="almLicenseCustom" placeholder="https://..." style="width:100%; margin-top:.4rem; display:none;" />
 			</div>
 
 			<div style="flex:1 1 240px;">
-				<select name="copyrightHolderType" class="almHolderType" style="width:100%;" aria-label="{translate key="plugins.generic.advancedLicensesManager.copyrightHolder" locale=$almLocale} {$rowlabel|escape}">
-					<option value="">{translate key="plugins.generic.advancedLicensesManager.noChange" locale=$almLocale}</option>
+				<select name="copyrightHolderType" class="almHolderType" style="width:100%;" aria-label="{translate key="plugins.generic.advancedLicensesManager.copyrightHolder"} {$rowlabel|escape}">
+					<option value="">{translate key="plugins.generic.advancedLicensesManager.noChange"}</option>
 					<option value="author">{translate key="user.role.author"}</option>
 					<option value="context">{translate key="context.context"}</option>
 					<option value="other">{translate key="submission.copyrightHolder.other"}</option>
-					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear" locale=$almLocale}</option>
+					<option value="__clear__">{translate key="plugins.generic.advancedLicensesManager.clear"}</option>
 				</select>
-				<input type="text" name="copyrightHolderOther" class="almHolderOther" placeholder="{translate key="plugins.generic.advancedLicensesManager.holderOtherPlaceholder" locale=$almLocale}" style="width:100%; margin-top:.4rem; display:none;" />
+				<input type="text" name="copyrightHolderOther" class="almHolderOther" placeholder="{translate key="plugins.generic.advancedLicensesManager.holderOtherPlaceholder"}" style="width:100%; margin-top:.4rem; display:none;" />
 			</div>
 
 			<div style="flex:0 0 120px;">
-				{fbvElement type="submit" id="almApply-`$mode`-`$rowkey`" label=$almApplyLabel translate=false}
+				{fbvElement type="submit" id="almApply-`$mode`-`$rowkey`" label="plugins.generic.advancedLicensesManager.apply"}
 			</div>
 		</div>
 	</form>
@@ -52,24 +52,24 @@
 
 {* Yazı boyu, üstteki çekirdek .pkp_form bölümüyle aynı (OJS 3.4/3.5: .875rem / 1.5rem) *}
 <div class="pkp_page_content pkp_page_permissions" id="advancedLicensesManager" style="margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid #ddd; font-size:.875rem; line-height:1.5rem;">
-	<h3>{translate key="plugins.generic.advancedLicensesManager.title" locale=$almLocale}</h3>
-	<p>{translate key="plugins.generic.advancedLicensesManager.intro" locale=$almLocale resetLabel=$almResetLabel}</p>
+	<h3>{translate key="plugins.generic.advancedLicensesManager.title"}</h3>
+	<p>{translate key="plugins.generic.advancedLicensesManager.intro" resetLabel=$almResetLabel}</p>
 
 	{if $almYears|@count}
 
 		{* Listeleme modu: Yıl / Sayı *}
 		<div class="almModeBar" style="margin:1rem 0 .5rem; display:flex; gap:1.5rem; align-items:center;">
-			<strong>{translate key="plugins.generic.advancedLicensesManager.listBy" locale=$almLocale}:</strong>
-			<label><input type="radio" name="almMode" value="year" checked /> {translate key="plugins.generic.advancedLicensesManager.modeYear" locale=$almLocale}</label>
-			<label><input type="radio" name="almMode" value="issue" /> {translate key="plugins.generic.advancedLicensesManager.modeIssue" locale=$almLocale}</label>
+			<strong>{translate key="plugins.generic.advancedLicensesManager.listBy"}:</strong>
+			<label><input type="radio" name="almMode" value="year" checked /> {translate key="plugins.generic.advancedLicensesManager.modeYear"}</label>
+			<label><input type="radio" name="almMode" value="issue" /> {translate key="plugins.generic.advancedLicensesManager.modeIssue"}</label>
 		</div>
 
 		{* ----- YIL BAZLI ----- *}
 		<div class="almModePanel" id="almPanelYear">
 			<div class="almRow almHead" style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; font-weight:bold; padding:.5rem 0; border-bottom:2px solid #ccc;">
-				<div style="flex:0 0 210px;">{translate key="plugins.generic.advancedLicensesManager.year" locale=$almLocale}</div>
-				<div style="flex:1 1 230px;">{translate key="plugins.generic.advancedLicensesManager.license" locale=$almLocale}</div>
-				<div style="flex:1 1 240px;">{translate key="plugins.generic.advancedLicensesManager.copyrightHolder" locale=$almLocale}</div>
+				<div style="flex:0 0 210px;">{translate key="plugins.generic.advancedLicensesManager.year"}</div>
+				<div style="flex:1 1 230px;">{translate key="plugins.generic.advancedLicensesManager.license"}</div>
+				<div style="flex:1 1 240px;">{translate key="plugins.generic.advancedLicensesManager.copyrightHolder"}</div>
 				<div style="flex:0 0 120px;"></div>
 			</div>
 			{foreach from=$almYears item=almYear}
@@ -80,9 +80,9 @@
 		{* ----- SAYI BAZLI (yıl alt-başlıkları altında) ----- *}
 		<div class="almModePanel" id="almPanelIssue" style="display:none;">
 			<div class="almRow almHead" style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; font-weight:bold; padding:.5rem 0; border-bottom:2px solid #ccc;">
-				<div style="flex:0 0 210px;">{translate key="plugins.generic.advancedLicensesManager.issue" locale=$almLocale}</div>
-				<div style="flex:1 1 230px;">{translate key="plugins.generic.advancedLicensesManager.license" locale=$almLocale}</div>
-				<div style="flex:1 1 240px;">{translate key="plugins.generic.advancedLicensesManager.copyrightHolder" locale=$almLocale}</div>
+				<div style="flex:0 0 210px;">{translate key="plugins.generic.advancedLicensesManager.issue"}</div>
+				<div style="flex:1 1 230px;">{translate key="plugins.generic.advancedLicensesManager.license"}</div>
+				<div style="flex:1 1 240px;">{translate key="plugins.generic.advancedLicensesManager.copyrightHolder"}</div>
 				<div style="flex:0 0 120px;"></div>
 			</div>
 			{foreach from=$almIssueGroups key=groupYear item=groupIssues}
@@ -98,14 +98,14 @@
 			{csrf}
 			<input type="hidden" name="mode" id="almBulkMode" value="year" />
 			<div class="almBulkBar" style="margin-top:1.25rem; padding-top:1rem; border-top:2px solid #ccc; display:flex; justify-content:flex-end;">
-				{fbvElement type="submit" id="almApplyAllButton" label=$almApplyAllLabel translate=false}
+				{fbvElement type="submit" id="almApplyAllButton" label="plugins.generic.advancedLicensesManager.applyAll"}
 			</div>
 		</form>
 
-		<span id="almMsgNothing" style="display:none;">{translate key="plugins.generic.advancedLicensesManager.nothingSelected" locale=$almLocale}</span>
-		<span id="almMsgBadUrl" style="display:none;">{translate key="plugins.generic.advancedLicensesManager.invalidUrl" locale=$almLocale}</span>
+		<span id="almMsgNothing" style="display:none;">{translate key="plugins.generic.advancedLicensesManager.nothingSelected"}</span>
+		<span id="almMsgBadUrl" style="display:none;">{translate key="plugins.generic.advancedLicensesManager.invalidUrl"}</span>
 	{else}
-		<p><em>{translate key="plugins.generic.advancedLicensesManager.noIssues" locale=$almLocale}</em></p>
+		<p><em>{translate key="plugins.generic.advancedLicensesManager.noIssues"}</em></p>
 	{/if}
 </div>
 

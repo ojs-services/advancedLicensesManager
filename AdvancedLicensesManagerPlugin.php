@@ -27,12 +27,18 @@ use PKP\plugins\Hook;
 
 class AdvancedLicensesManagerPlugin extends GenericPlugin
 {
+	/** Every locale key of this plugin starts with this */
+	const LOCALE_PREFIX = 'plugins.generic.advancedLicensesManager.';
+
+	/** @var bool the English fallback is registered in this request already */
+	private static $_englishFallbackRegistered = false;
+
 	/**
 	 * @copydoc Plugin::getDisplayName()
 	 */
 	public function getDisplayName()
 	{
-		return $this->text('plugins.generic.advancedLicensesManager.displayName');
+		return __('plugins.generic.advancedLicensesManager.displayName');
 	}
 
 	/**
@@ -40,7 +46,7 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 	 */
 	public function getDescription()
 	{
-		return $this->text('plugins.generic.advancedLicensesManager.description');
+		return __('plugins.generic.advancedLicensesManager.description');
 	}
 
 	/**
@@ -48,40 +54,49 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 	 */
 	public function register($category, $path, $mainContextId = null)
 	{
-		if (parent::register($category, $path, $mainContextId)) {
-			if ($this->getEnabled($mainContextId)) {
-				// 1) İzinler sayfasına yıl/sayı tablosunu enjekte et.
-				Hook::add('TemplateManager::fetch', [$this, 'injectPermissionsTab']);
-				// 2) "Uygula" POST isteğini karşılayacak handler'ı kaydet.
-				Hook::add('LoadHandler', [$this, 'setupApplyHandler']);
-			}
-			return true;
+		$success = parent::register($category, $path, $mainContextId);
+		// "Etkin mi" denetiminden önce: eklenti listesi kapalı eklentinin adını ve
+		// açıklamasını da gösterir.
+		$this->_registerEnglishFallback();
+		if ($success && $this->getEnabled($mainContextId)) {
+			// 1) İzinler sayfasına yıl/sayı tablosunu enjekte et.
+			Hook::add('TemplateManager::fetch', [$this, 'injectPermissionsTab']);
+			// 2) "Uygula" POST isteğini karşılayacak handler'ı kaydet.
+			Hook::add('LoadHandler', [$this, 'setupApplyHandler']);
 		}
-		return false;
+		return $success;
 	}
 
 	/**
-	 * Eklenti metinlerinin dili: eklenti arayüz dilini içeriyorsa null (geçerli dil),
-	 * içermiyorsa İngilizce. OJS 3.3 eksik eklenti dilinde İngilizceye düşer;
-	 * 3.4+ düşmez ve ##anahtar## basar, bu yüzden aynı davranışı burada kuruyoruz.
-	 *
-	 * @return string|null
+	 * English fallback for this plugin's own texts: OJS 3.4/3.5 show ##key##
+	 * in a language the plugin has no file for, and for a key missing from a
+	 * file it has. OJS calls this hook only for a key it did not find; only
+	 * keys with this plugin's prefix are answered, so OJS's and other plugins'
+	 * texts are never touched. (Locale::registerLoader() is broken in OJS
+	 * 3.4/3.5 and is not used.)
 	 */
-	public function getTextLocale()
+	private function _registerEnglishFallback(): void
 	{
-		return is_dir(__DIR__ . '/locale/' . Locale::getLocale()) ? null : 'en';
-	}
-
-	/**
-	 * Eklenti anahtarını getTextLocale() kuralıyla çevir.
-	 *
-	 * @param string $key
-	 * @param array $params
-	 * @return string
-	 */
-	public function text($key, $params = [])
-	{
-		return __($key, $params, $this->getTextLocale());
+		if (self::$_englishFallbackRegistered) {
+			return; // the plugin may be set up more than once in a request
+		}
+		self::$_englishFallbackRegistered = true;
+		Hook::add('Locale::translate', function (string $hookName, array $args): bool {
+			$value = &$args[0];
+			$key = (string) $args[1];
+			$locale = (string) $args[4];
+			if ($locale === 'en' || strpos($key, self::LOCALE_PREFIX) !== 0) {
+				return Hook::CONTINUE;
+			}
+			$english = $args[3] === null
+				? Locale::get($key, (array) $args[2], 'en')
+				: Locale::choice($key, (int) $args[3], (array) $args[2], 'en');
+			if (strpos($english, '##') === 0) {
+				return Hook::CONTINUE; // not in English either: stays ##key##
+			}
+			$value = $english;
+			return Hook::ABORT;
+		});
 	}
 
 	/**
@@ -154,11 +169,8 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 			'almYears' => array_values($years),
 			'almIssueGroups' => $issueGroups,
 			'almLicenseOptions' => $licenseOptions,
-			'almLocale' => $this->getTextLocale(),
 			'almApplyUrl' => $dispatcher->url($request, PKPApplication::ROUTE_PAGE, null, 'advancedLicenses', 'apply'),
 			'almApplyBulkUrl' => $dispatcher->url($request, PKPApplication::ROUTE_PAGE, null, 'advancedLicenses', 'applyBulk'),
-			'almApplyLabel' => $this->text('plugins.generic.advancedLicensesManager.apply'),
-			'almApplyAllLabel' => $this->text('plugins.generic.advancedLicensesManager.applyAll'),
 			// Uyarı metni, hemen üstteki çekirdek düğmenin ekranda görünen adını kullanır.
 			'almResetLabel' => __('manager.setup.resetPermissions'),
 		]);
@@ -179,7 +191,7 @@ class AdvancedLicensesManagerPlugin extends GenericPlugin
 	{
 		$page = $args[0];
 		if ($page === 'advancedLicenses') {
-			$args[3] = new AdvancedLicensesManagerHandler($this);
+			$args[3] = new AdvancedLicensesManagerHandler();
 			return true;
 		}
 		return false;
