@@ -18,6 +18,7 @@ OJS, tüm dergi için yalnızca tek bir lisans ve telif politikası belirlemeniz
 
 ## Neler yapar
 - **Araçlar → İzinler** sayfasına bir tablo ekler — **yıl bazlı** (bir yılın tüm sayıları) ya da **sayı bazlı** (tek bir sayı) listeleyin.
+- **Araçlar → İzinler** sayfasını açabilen kişiler kullanır: OJS 3.3'te dergi yöneticileri; OJS 3.4 ve 3.5'te dergi yöneticileri ve site yöneticileri.
 - Her satır için bir **lisans** — bir **Creative Commons** seçeneği, **kendi özel URL'niz** ya da **Temizle** (kaldır) — ve bir **telif hakkı sahibi** — Yazar, Dergi, özel bir metin ya da **Temizle** — seçersiniz.
 - **Tek bir satırı** uygulayın ya da **Tümünü Uygula** ile değiştirdiğiniz tüm satırları tek seferde güncelleyin. *"(değiştirme)"* bırakılan satırlara dokunulmaz.
 - Her makalenin **telif yılını** ait olduğu sayının yılına otomatik ayarlar.
