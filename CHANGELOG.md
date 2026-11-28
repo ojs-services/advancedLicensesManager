@@ -13,7 +13,7 @@ Gereksinim: OJS 3.3 için 1.x sürümleri (PHP 7.4–8.1); OJS 3.4 ve 3.5 için 
 
 - Eklentinin çevirisi olmayan arayüz dillerinde (ör. İtalyanca) ve çeviride eksik kalan metinlerde İngilizce görünür; `##…##` görünmez.
 - Güncellemeden sonra eklentinin yeni ya da değişen metinleri hemen görünür: eklentinin dil dosyaları değişince OJS'in derlenmiş dil kopyası yenilenir.
-- OJS 3.4/3.5'e yanlışlıkla yüklenen ya da OJS yükseltmesinden sonra klasörde kalan bu paket siteyi bozmaz, hiçbir şey yapmaz.
+- OJS 3.4/3.5'e yanlışlıkla yüklenen ya da OJS yükseltmesinden sonra klasörde kalan bu paket siteyi bozmaz, hiçbir şey yapmaz; eklenti listesinde "Advanced Licenses Manager (wrong package)" olarak görünür ve Yükselt ile 3.4–3.5 paketine geçilir.
 - Uygula ve Tümünü Uygula yalnız POST isteğiyle çalışır; işlem, yetkiyi kendi içinde de denetler.
 - Paket bilgisine OJS uyumluluk listesi eklendi (3.3.0.x).
 

@@ -43,7 +43,7 @@ Eklenti, OJS sürümünüzün desteklediği her veritabanıyla çalışır.
 1. Paketi açıp `advancedLicensesManager` klasörünü `plugins/generic/` içine kopyalayın.
 2. *Ayarlar → Web Sitesi → Eklentiler* → **Advanced Licenses Manager**'ı etkinleştirin.
 
-Yanlış OJS sürümünün paketi hiçbir şey yapmaz ve siteyi etkilemez; OJS 3.3'te *Advanced Licenses Manager (wrong package)* olarak listelenir. Onu silip OJS sürümünüze uygun paketi yükleyin. OJS'i 3.3'ten 3.4 ya da 3.5'e yükselttikten sonra 3.4–3.5 paketini kurun.
+Yanlış OJS sürümünün paketi hiçbir şey yapmaz ve siteyi etkilemez; *Advanced Licenses Manager (wrong package)* olarak listelenir. OJS 3.3'te onu silip 3.3 paketini yükleyin. OJS 3.4 ya da 3.5'te üzerinde **Yükselt**'i kullanıp 3.4–3.5 paketini yükleyin. Eklenti kuruluyken OJS'i 3.3'ten 3.4 ya da 3.5'e yükselttiğinizde de bunu görürsünüz.
 
 ## Kullanım
 1. **Araçlar → İzinler** sayfasını açın.
